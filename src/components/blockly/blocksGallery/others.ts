@@ -311,7 +311,7 @@ javascriptGenerator.forBlock['procedures_defnoreturn'] = function (block: any, g
     const argument1 =
       generator.valueToCode(block, "B", Order.LOGICAL_OR) || "false";
 
-    const code = `${argument0} || ${argument1}`;
+    const code = `(${argument0} || ${argument1})`;
     return [code, Order.LOGICAL_OR];
     };
 
@@ -346,7 +346,7 @@ javascriptGenerator.forBlock['procedures_defnoreturn'] = function (block: any, g
         const argument0 = generator.valueToCode(block, 'A', Order.LOGICAL_AND); 
         const argument1 = generator.valueToCode(block, 'B', Order.LOGICAL_AND); 
 
-        const code = `${argument0} && ${argument1}`; 
+        const code = `(${argument0} && ${argument1})`;; 
         return [code, Order.LOGICAL_AND]; // Devuelve el resultado true o false
     };
 
@@ -387,22 +387,22 @@ Blockly.Blocks['logicOperator'] = {
 };
 
 javascriptGenerator.forBlock['logicOperator'] = function (block: Block, generator: any) { 
-        const OPERATORS = {
-            AND: ['&&', Order.LOGICAL_AND],
-            OR: ['||', Order.LOGICAL_OR],
+    const OPERATORS = {
+        AND: ['&&', Order.LOGICAL_AND],
+        OR: ['||', Order.LOGICAL_OR],
+    } as const; 
 
-        } as const; 
+    const opLogic = block.getFieldValue('Operator_Desplegable') as keyof typeof OPERATORS;
 
-        const opLogic = block.getFieldValue('Operator_Desplegable') as keyof typeof OPERATORS;
+    const operadorJS = OPERATORS[opLogic][0]; 
+    const ordenJS = OPERATORS[opLogic][1]; 
+    const argument0 = generator.valueToCode(block, 'A', ordenJS) || 'false';
+    const argument1 = generator.valueToCode(block, 'B', ordenJS) || 'false';
 
-        const operadorJS = OPERATORS[opLogic][0]; 
-        const ordenJS = OPERATORS[opLogic][1]; 
-        const argument0 = generator.valueToCode(block, 'A', ordenJS);
-        const argument1 = generator.valueToCode(block, 'B', ordenJS);
-
-        const code = `${argument0} ${operadorJS} ${argument1}`;
-        
-        return [code, ordenJS]; 
-    };
+    // Los paréntesis aseguran que el "!" de "Repetir hasta que" o "NO" afecte a toda la expresión
+    const code = `(${argument0} ${operadorJS} ${argument1})`;
+    
+    return [code, Order.ATOMIC]; 
+};
 
     };
